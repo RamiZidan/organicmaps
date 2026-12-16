@@ -138,9 +138,6 @@ android {
 
   buildTypes {
     debug {
-      // The public Photon server is for occasional development requests only.
-      if (!providers.gradleProperty('photonSearchUrl').isPresent())
-        buildConfigField 'String', 'PHOTON_SEARCH_URL', '"https://photon.komoot.io"'
       if (googleFirebaseServicesEnabled) {
         firebaseCrashlytics {
           nativeSymbolUploadEnabled true

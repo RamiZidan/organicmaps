@@ -52,6 +52,7 @@ import app.organicmaps.util.UiUtils;
 import app.organicmaps.widget.PlaceholderView;
 import app.organicmaps.widget.SearchShimmerView;
 import app.organicmaps.widget.SearchToolbarController;
+import app.organicmaps.widget.placepage.PlacePageViewModel;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.tabs.TabLayout;
 import java.util.ArrayList;
@@ -705,7 +706,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
     if (result instanceof OnlineSearchResult)
     {
       Framework.nativeSetViewportCenter(result.lat, result.lon, PICKED_POINT_ZOOM);
-      mSearchFragmentListener.closeSearch();
+      new ViewModelProvider(requireActivity()).get(PlacePageViewModel.class).setMapObject(
+          MapObject.createMapObject(MapObject.API_POINT, result.name, result.description.region, result.lat, result.lon));
     }
     else
       SearchEngine.INSTANCE.selectResult(resultIndex);
