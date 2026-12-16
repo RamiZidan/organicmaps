@@ -10,14 +10,18 @@ import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.search.SearchEngine;
 import app.organicmaps.widget.placepage.PlacePageViewModel;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Opens a pasted Google Maps link as a map point or pending route point. */
 public final class GoogleMapsLinkImporter
 {
+  private static final AtomicInteger OPEN_GENERATION = new AtomicInteger();
+
   private GoogleMapsLinkImporter() {}
 
   public static void open(@NonNull MwmActivity activity, @NonNull String text)
   {
+    final int generation = OPEN_GENERATION.incrementAndGet();
     final String url = GoogleMapsLink.extractUrl(text);
     if (url == null)
     {
@@ -43,7 +47,7 @@ public final class GoogleMapsLinkImporter
       }
       final GoogleMapsLink.Point point = resolved;
       activity.runOnUiThread(() -> {
-        if (activity.isFinishing() || activity.isDestroyed())
+        if (generation != OPEN_GENERATION.get() || activity.isFinishing() || activity.isDestroyed())
           return;
         if (point == null)
           Toast.makeText(activity, R.string.google_maps_link_unavailable, Toast.LENGTH_LONG).show();

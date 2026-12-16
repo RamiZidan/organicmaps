@@ -397,7 +397,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       return;
     }
     final CharSequence text = clip.getItemAt(0).coerceToText(requireContext());
-    GoogleMapsLinkImporter.open((MwmActivity) requireActivity(), text.toString());
+    GoogleMapsLinkImporter.open((MwmActivity) requireActivity(), text == null ? "" : text.toString());
   }
 
   private void updatePeekHeight()
