@@ -3,6 +3,8 @@ package app.organicmaps.search;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.location.Location;
@@ -14,6 +16,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.CallSuper;
@@ -29,8 +32,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
+import app.organicmaps.MwmActivity;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
+import app.organicmaps.intent.GoogleMapsLinkImporter;
 import app.organicmaps.downloader.CountrySuggestFragment;
 import app.organicmaps.maplayer.MapButtonsViewModel;
 import app.organicmaps.routing.RoutePointLabels;
@@ -382,6 +387,19 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
     RoutingController.get().onPoiSelected(myPosition);
   }
 
+  private void onPasteGoogleMapsLinkClicked()
+  {
+    final ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+    final ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+    if (clip == null || clip.getItemCount() == 0)
+    {
+      Toast.makeText(requireContext(), R.string.google_maps_link_clipboard_empty, Toast.LENGTH_LONG).show();
+      return;
+    }
+    final CharSequence text = clip.getItemAt(0).coerceToText(requireContext());
+    GoogleMapsLinkImporter.open((MwmActivity) requireActivity(), text.toString());
+  }
+
   private void updatePeekHeight()
   {
     if (mAppBar == null)
@@ -547,6 +565,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
     mSearchIconWidth = mSearchIcon.getLayoutParams().width;
     mYourLocation = root.findViewById(R.id.your_location);
     mYourLocation.setOnClickListener(v -> onYourLocationClicked());
+    root.findViewById(R.id.paste_google_maps_link).setOnClickListener(v -> onPasteGoogleMapsLinkClicked());
     root.findViewById(R.id.choose_on_map).setOnClickListener(v -> mSearchFragmentListener.onChooseOnMapClicked());
     mResultsFrame = root.findViewById(R.id.results_frame);
     mResults = mResultsFrame.findViewById(R.id.recycler);

@@ -26,6 +26,17 @@
           layout="@layout/toolbar_with_search_no_elevation"
           android:layout_width="match_parent"
           android:layout_height="wrap_content" />
+        <TextView
+          android:id="@+id/paste_google_maps_link"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:minHeight="40dp"
+          android:gravity="center_vertical"
+          android:paddingStart="16dp"
+          android:paddingEnd="16dp"
+          android:text="@string/google_maps_link_paste"
+          android:clickable="true"
+          android:focusable="true" />
     </LinearLayout>
     <!-- Tabs -->
     <LinearLayout
