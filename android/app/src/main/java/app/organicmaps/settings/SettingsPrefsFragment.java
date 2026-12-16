@@ -23,8 +23,6 @@ import app.organicmaps.downloader.OnmapDownloader;
 import app.organicmaps.editor.LanguagesFragment;
 import app.organicmaps.editor.ProfileActivity;
 import app.organicmaps.help.HelpActivity;
-import app.organicmaps.search.GoogleMapsDemoKey;
-import app.organicmaps.search.SearchProviderSettings;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.Router;
 import app.organicmaps.sdk.downloader.MapManager;
@@ -40,6 +38,8 @@ import app.organicmaps.sdk.util.NetworkPolicy;
 import app.organicmaps.sdk.util.PowerManagment;
 import app.organicmaps.sdk.util.SharedPropertiesUtils;
 import app.organicmaps.sdk.util.log.LogsManager;
+import app.organicmaps.search.GoogleMapsDemoKey;
+import app.organicmaps.search.SearchProviderSettings;
 import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.Utils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -114,7 +114,8 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
     photonPref.setPersistent(false);
     photonPref.setTitle(R.string.photon_server_title);
     photonPref.setSummary(SearchProviderSettings.getPhotonUrl(requireContext()).isEmpty()
-                              ? getString(R.string.photon_server_missing) : SearchProviderSettings.getPhotonUrl(requireContext()));
+                              ? getString(R.string.photon_server_missing)
+                              : SearchProviderSettings.getPhotonUrl(requireContext()));
     photonPref.setOnPreferenceClickListener(preference -> {
       final EditText input = new EditText(requireContext());
       input.setSingleLine(true);
@@ -130,22 +131,26 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
           .setTitle(R.string.photon_server_title)
           .setMessage(R.string.photon_server_explanation)
           .setView(container)
-          .setPositiveButton(R.string.save, (dialog, which) -> {
-            final String url = input.getText().toString().trim();
-            final Uri uri = Uri.parse(url);
-            if (!url.isEmpty() && (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null))
-            {
-              android.widget.Toast.makeText(requireContext(), R.string.photon_server_invalid,
-                                            android.widget.Toast.LENGTH_LONG).show();
-              return;
-            }
-            SearchProviderSettings.setPhotonUrl(requireContext(), url);
-            photonPref.setSummary(url.isEmpty() ? getString(R.string.photon_server_missing) : url);
-          })
-          .setNeutralButton(R.string.google_demo_key_remove, (dialog, which) -> {
-            SearchProviderSettings.setPhotonUrl(requireContext(), "");
-            photonPref.setSummary(R.string.photon_server_missing);
-          })
+          .setPositiveButton(
+              R.string.save,
+              (dialog, which) -> {
+                final String url = input.getText().toString().trim();
+                final Uri uri = Uri.parse(url);
+                if (!url.isEmpty() && (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null))
+                {
+                  android.widget.Toast
+                      .makeText(requireContext(), R.string.photon_server_invalid, android.widget.Toast.LENGTH_LONG)
+                      .show();
+                  return;
+                }
+                SearchProviderSettings.setPhotonUrl(requireContext(), url);
+                photonPref.setSummary(url.isEmpty() ? getString(R.string.photon_server_missing) : url);
+              })
+          .setNeutralButton(R.string.google_demo_key_remove,
+                            (dialog, which) -> {
+                              SearchProviderSettings.setPhotonUrl(requireContext(), "");
+                              photonPref.setSummary(R.string.photon_server_missing);
+                            })
           .setNegativeButton(R.string.cancel, null)
           .show();
       return true;
@@ -172,14 +177,16 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
           .setTitle(R.string.google_demo_key_title)
           .setMessage(R.string.google_demo_key_explanation)
           .setView(container)
-          .setPositiveButton(R.string.save, (dialog, which) -> {
-            GoogleMapsDemoKey.set(requireContext(), input.getText().toString());
-            updateGoogleDemoKeySummary(keyPref);
-          })
-          .setNeutralButton(R.string.google_demo_key_remove, (dialog, which) -> {
-            GoogleMapsDemoKey.set(requireContext(), "");
-            updateGoogleDemoKeySummary(keyPref);
-          })
+          .setPositiveButton(R.string.save,
+                             (dialog, which) -> {
+                               GoogleMapsDemoKey.set(requireContext(), input.getText().toString());
+                               updateGoogleDemoKeySummary(keyPref);
+                             })
+          .setNeutralButton(R.string.google_demo_key_remove,
+                            (dialog, which) -> {
+                              GoogleMapsDemoKey.set(requireContext(), "");
+                              updateGoogleDemoKeySummary(keyPref);
+                            })
           .setNegativeButton(R.string.cancel, null)
           .show();
       return true;
@@ -212,7 +219,7 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
   private void updateGoogleDemoKeySummary(@NonNull Preference preference)
   {
     preference.setSummary(GoogleMapsDemoKey.get(requireContext()).isEmpty() ? R.string.google_demo_key_missing
-                                                                     : R.string.google_demo_key_saved);
+                                                                            : R.string.google_demo_key_saved);
   }
 
   private void updateVoiceInstructionsPrefsSummary()

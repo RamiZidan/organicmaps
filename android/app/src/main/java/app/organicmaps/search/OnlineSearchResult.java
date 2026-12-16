@@ -10,8 +10,9 @@ final class OnlineSearchResult extends SearchResult
 {
   OnlineSearchResult(@NonNull String name, @NonNull String region, double lat, double lon)
   {
-    super(name, new Description("", region, new Distance(-1, "", (byte) 0), "© OpenStreetMap contributors",
-                                OPEN_NOW_UNKNOWN, 0, 0, false),
+    super(name,
+          new Description("", region, new Distance(-1, "", (byte) 0), "© OpenStreetMap contributors", OPEN_NOW_UNKNOWN,
+                          0, 0, false),
           lat, lon, new int[] {}, new int[] {}, Popularity.defaultInstance());
   }
 }

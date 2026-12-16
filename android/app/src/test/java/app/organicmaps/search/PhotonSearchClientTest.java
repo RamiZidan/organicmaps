@@ -13,12 +13,12 @@ public class PhotonSearchClientTest
   public void londonSearchReturnsNamedCoordinatesAndSkipsInvalidFeatures() throws Exception
   {
     final String response = "{\"features\":["
-                            + "{\"geometry\":{\"coordinates\":[-0.1276,51.5072]},"
-                            + "\"properties\":{\"name\":\"London\",\"country\":\"United Kingdom\"}},"
-                            + "{\"geometry\":{\"coordinates\":[-81.2453,42.9849]},"
-                            + "\"properties\":{\"name\":\"London\",\"country\":\"Canada\"}},"
-                            + "{\"geometry\":{\"coordinates\":[999,51]},"
-                            + "\"properties\":{\"name\":\"Invalid\"}}]}";
+                          + "{\"geometry\":{\"coordinates\":[-0.1276,51.5072]},"
+                          + "\"properties\":{\"name\":\"London\",\"country\":\"United Kingdom\"}},"
+                          + "{\"geometry\":{\"coordinates\":[-81.2453,42.9849]},"
+                          + "\"properties\":{\"name\":\"London\",\"country\":\"Canada\"}},"
+                          + "{\"geometry\":{\"coordinates\":[999,51]},"
+                          + "\"properties\":{\"name\":\"Invalid\"}}]}";
 
     final OnlineSearchResult[] results = PhotonSearchClient.parseResults(response);
 

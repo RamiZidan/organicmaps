@@ -25,7 +25,8 @@ public class GoogleMapsLinkTest
   @Test
   public void extractsCoordinateQueryFromSharedText()
   {
-    final String link = GoogleMapsLink.extractUrl("London\nhttps://www.google.com/maps/search/?api=1&query=51.5072%2C-0.1276");
+    final String link =
+        GoogleMapsLink.extractUrl("London\nhttps://www.google.com/maps/search/?api=1&query=51.5072%2C-0.1276");
     assertNotNull(link);
     final GoogleMapsLink.Point point = GoogleMapsLink.parse(link);
     assertNotNull(point);

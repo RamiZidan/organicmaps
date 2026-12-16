@@ -71,7 +71,8 @@ public final class GoogleMapsLinkImporter
     }
     Framework.nativeStopLocationFollow();
     Framework.nativeSetViewportCenter(point.lat, point.lon, 16);
-    new ViewModelProvider(activity).get(PlacePageViewModel.class).setMapObject(
-        MapObject.createMapObject(MapObject.API_POINT, point.name, "", point.lat, point.lon));
+    new ViewModelProvider(activity)
+        .get(PlacePageViewModel.class)
+        .setMapObject(MapObject.createMapObject(MapObject.API_POINT, point.name, "", point.lat, point.lon));
   }
 }

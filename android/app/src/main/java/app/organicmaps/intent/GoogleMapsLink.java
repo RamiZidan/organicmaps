@@ -21,7 +21,8 @@ final class GoogleMapsLink
   {
     final double lat;
     final double lon;
-    @NonNull final String name;
+    @NonNull
+    final String name;
 
     Point(double lat, double lon, @NonNull String name)
     {
@@ -54,8 +55,8 @@ final class GoogleMapsLink
       return false;
     final String lower = host.toLowerCase(java.util.Locale.ROOT);
     return lower.equals("maps.app.goo.gl") || lower.equals("goo.gl") || lower.equals("google.com")
-        || lower.endsWith(".google.com") || lower.equals("google.co.uk") || lower.endsWith(".google.co.uk")
-        || lower.equals("google.com.sa") || lower.endsWith(".google.com.sa");
+ || lower.endsWith(".google.com") || lower.equals("google.co.uk") || lower.endsWith(".google.co.uk")
+ || lower.equals("google.com.sa") || lower.endsWith(".google.com.sa");
   }
 
   private static boolean isGoogleMapsUrl(@NonNull Uri uri)
@@ -141,7 +142,8 @@ final class GoogleMapsLink
       final double lat = Double.parseDouble(latitude);
       final double lon = Double.parseDouble(longitude);
       return Double.isFinite(lat) && Double.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180
-          ? new Point(lat, lon, name) : null;
+        ? new Point(lat, lon, name)
+        : null;
     }
     catch (NumberFormatException ignored)
     {

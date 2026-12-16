@@ -29,8 +29,8 @@ final class PhotonSearchClient
   }
 
   private static final int MAX_RESPONSE_BYTES = 256 * 1024;
-  private final ThreadPoolExecutor mExecutor = new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS,
-                                                                      new LinkedBlockingQueue<>());
+  private final ThreadPoolExecutor mExecutor =
+      new ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>());
   @Nullable
   private Future<?> mPending;
   private final Handler mMainHandler = new Handler(Looper.getMainLooper());
@@ -64,7 +64,8 @@ final class PhotonSearchClient
         {
           if (connection.getResponseCode() == HttpURLConnection.HTTP_OK)
           {
-            try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream())
+            try (InputStream input = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream())
             {
               final byte[] buffer = new byte[4096];
               int count;

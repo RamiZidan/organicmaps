@@ -35,8 +35,8 @@ import androidx.viewpager.widget.ViewPager;
 import app.organicmaps.MwmActivity;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
-import app.organicmaps.intent.GoogleMapsLinkImporter;
 import app.organicmaps.downloader.CountrySuggestFragment;
+import app.organicmaps.intent.GoogleMapsLinkImporter;
 import app.organicmaps.maplayer.MapButtonsViewModel;
 import app.organicmaps.routing.RoutePointLabels;
 import app.organicmaps.sdk.Framework;
@@ -71,12 +71,17 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   private final LastPosition mLastPosition = new LastPosition();
   private SearchFragmentListener mSearchFragmentListener;
   private View mResultsFrame;
-  @Nullable private GooglePlacesSearchView mGoogleResults;
-  @NonNull private String mActiveGoogleKey = "";
-  @NonNull private String mActivePhotonUrl = "";
-  @NonNull private String mProvider = SearchProviderSettings.OFFLINE;
+  @Nullable
+  private GooglePlacesSearchView mGoogleResults;
+  @NonNull
+  private String mActiveGoogleKey = "";
+  @NonNull
+  private String mActivePhotonUrl = "";
+  @NonNull
+  private String mProvider = SearchProviderSettings.OFFLINE;
   private boolean mUseGoogle;
-  @Nullable private PhotonSearchClient mPhotonSearchClient;
+  @Nullable
+  private PhotonSearchClient mPhotonSearchClient;
   private int mOnlineSearchGeneration;
   private boolean mOnlineResultsShowing;
   @Nullable
@@ -473,22 +478,23 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   {
     if (mGoogleResults != null || mActiveGoogleKey.isEmpty())
       return;
-    mGoogleResults = new GooglePlacesSearchView(requireContext(), mActiveGoogleKey,
-        new GooglePlacesSearchView.Listener() {
-        @Override
-        public void onPlaceSelected(double lat, double lon)
-        {
-          onGooglePlaceSelected(lat, lon);
-        }
+    mGoogleResults =
+        new GooglePlacesSearchView(requireContext(), mActiveGoogleKey, new GooglePlacesSearchView.Listener() {
+          @Override
+          public void onPlaceSelected(double lat, double lon)
+          {
+            onGooglePlaceSelected(lat, lon);
+          }
 
-        @Override
-        public void onSearchError()
-        {
-          mToolbarController.showProgress(false);
-        }
+          @Override
+          public void onSearchError()
+          {
+            mToolbarController.showProgress(false);
+          }
         });
-    ((FrameLayout) mResultsFrame).addView(mGoogleResults,
-        new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    ((FrameLayout) mResultsFrame)
+        .addView(mGoogleResults, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                                                              ViewGroup.LayoutParams.MATCH_PARENT));
     UiUtils.hide(mGoogleResults);
   }
 
@@ -509,7 +515,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       return;
     }
     Framework.nativeSetViewportCenter(lat, lon, PICKED_POINT_ZOOM);
-    new ViewModelProvider(requireActivity()).get(PlacePageViewModel.class)
+    new ViewModelProvider(requireActivity())
+        .get(PlacePageViewModel.class)
         .setMapObject(MapObject.createMapObject(MapObject.API_POINT, title, "", lat, lon));
   }
 
@@ -844,8 +851,10 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
     if (result instanceof OnlineSearchResult)
     {
       Framework.nativeSetViewportCenter(result.lat, result.lon, PICKED_POINT_ZOOM);
-      new ViewModelProvider(requireActivity()).get(PlacePageViewModel.class).setMapObject(
-          MapObject.createMapObject(MapObject.API_POINT, result.name, result.description.region, result.lat, result.lon));
+      new ViewModelProvider(requireActivity())
+          .get(PlacePageViewModel.class)
+          .setMapObject(MapObject.createMapObject(MapObject.API_POINT, result.name, result.description.region,
+                                                  result.lat, result.lon));
     }
     else
       SearchEngine.INSTANCE.selectResult(resultIndex);
