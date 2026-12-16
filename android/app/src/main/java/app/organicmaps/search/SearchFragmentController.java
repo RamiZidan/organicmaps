@@ -379,7 +379,7 @@ public class SearchFragmentController extends Fragment implements SearchFragment
   }
 
   @Override
-  public void onGoogleQuerySubmitted()
+  public void onOnlineQuerySubmitted()
   {
     showSearchSheet(BottomSheetBehavior.STATE_EXPANDED);
   }
