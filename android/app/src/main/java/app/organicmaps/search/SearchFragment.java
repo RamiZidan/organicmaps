@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
 import app.organicmaps.MwmApplication;
+import app.organicmaps.BuildConfig;
 import app.organicmaps.R;
 import app.organicmaps.downloader.CountrySuggestFragment;
 import app.organicmaps.maplayer.MapButtonsViewModel;
@@ -200,6 +201,10 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   // observer instance, so a fresh lambda would stack up another observer on each foreground.
   private final Observer<Integer> mMyPositionModeObserver = mode -> updatePickerRowsIfPicking();
   private boolean mSearchRunning;
+  @Nullable
+  private PhotonSearchClient mPhotonSearchClient;
+  private int mOnlineSearchGeneration;
+  private boolean mOnlineResultsShowing;
 
   private static boolean doShowDownloadSuggest()
   {
@@ -618,6 +623,12 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   @Override
   public void onDestroyView()
   {
+    mOnlineSearchGeneration++;
+    if (mPhotonSearchClient != null)
+    {
+      mPhotonSearchClient.close();
+      mPhotonSearchClient = null;
+    }
     mSearchDebounceHandler.removeCallbacks(mDebouncedRunSearch);
     SearchEngine.INSTANCE.removeListener(this);
     if (mPickerActionsAnimator != null)
@@ -691,7 +702,13 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
       return;
     }
 
-    SearchEngine.INSTANCE.selectResult(resultIndex);
+    if (result instanceof OnlineSearchResult)
+    {
+      Framework.nativeSetViewportCenter(result.lat, result.lon, PICKED_POINT_ZOOM);
+      mSearchFragmentListener.closeSearch();
+    }
+    else
+      SearchEngine.INSTANCE.selectResult(resultIndex);
   }
 
   private void onSearchEnd()
@@ -711,6 +728,8 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
 
   private void stopSearch()
   {
+    mOnlineSearchGeneration++;
+    mOnlineResultsShowing = false;
     mSearchDebounceHandler.removeCallbacks(mDebouncedRunSearch);
     SearchEngine.INSTANCE.cancel();
     updateSearchView();
@@ -718,12 +737,15 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
 
   private void runSearchDebounced()
   {
+    mOnlineSearchGeneration++;
     mSearchDebounceHandler.removeCallbacks(mDebouncedRunSearch);
     mSearchDebounceHandler.postDelayed(mDebouncedRunSearch, SEARCH_DEBOUNCE_MS);
   }
 
   private void runSearch()
   {
+    final int onlineGeneration = ++mOnlineSearchGeneration;
+    mOnlineResultsShowing = false;
     // The previous search should be cancelled before the new one is started, since previous search
     // results are no longer needed.
     SearchEngine.INSTANCE.cancel();
@@ -751,6 +773,21 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
         (request != null && request.locale != null) ? request.locale : Language.getKeyboardLocale(requireContext());
     mSearchViewModel.clearPendingRequest();
 
+    if (!BuildConfig.PHOTON_SEARCH_URL.isEmpty() && !isCategory() && getQuery().trim().length() >= 3)
+    {
+      if (mPhotonSearchClient == null)
+        mPhotonSearchClient = new PhotonSearchClient(BuildConfig.PHOTON_SEARCH_URL);
+      mPhotonSearchClient.search(getQuery(), locale, hasLocation, lat, lon, results -> {
+        if (onlineGeneration != mOnlineSearchGeneration || !isAdded() || !mToolbarController.hasQuery()
+            || results == null || results.length == 0)
+          return;
+        mOnlineResultsShowing = true;
+        SearchEngine.INSTANCE.cancelInteractiveSearch();
+        refreshSearchResults(results);
+        onSearchEnd();
+      });
+    }
+
     SearchEngine.INSTANCE.setQuery(getQuery());
     boolean started = SearchEngine.INSTANCE.searchInteractive(getQuery(), isCategory(), locale, System.nanoTime(),
                                                               true /* isMapAndTable */, hasLocation, lat, lon);
@@ -776,7 +813,7 @@ public class SearchFragment extends Fragment implements SearchListener, Categori
   @Override
   public void onResultsUpdate(@NonNull SearchResult[] results, long timestamp)
   {
-    if (!isAdded() || !mToolbarController.hasQuery())
+    if (!isAdded() || !mToolbarController.hasQuery() || mOnlineResultsShowing)
       return;
 
     refreshSearchResults(results);

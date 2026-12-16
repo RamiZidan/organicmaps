@@ -72,6 +72,9 @@ android {
     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     // Should be customized in flavors.
     buildConfigField 'String', 'REVIEW_URL', '""'
+    // Set -PphotonSearchUrl=https://your-photon-host for a production endpoint.
+    def photonSearchUrl = providers.gradleProperty('photonSearchUrl').orElse('').get()
+    buildConfigField 'String', 'PHOTON_SEARCH_URL', '"' + photonSearchUrl.replace('"', '') + '"'
     resourceConfigurations += [project.ext.supportedLocalizations]
 
     base.archivesName = rootProject.name.replaceAll('\\s', '') + '-' + defaultConfig.versionCode
@@ -135,6 +138,9 @@ android {
 
   buildTypes {
     debug {
+      // The public Photon server is for occasional development requests only.
+      if (!providers.gradleProperty('photonSearchUrl').isPresent())
+        buildConfigField 'String', 'PHOTON_SEARCH_URL', '"https://photon.komoot.io"'
       if (googleFirebaseServicesEnabled) {
         firebaseCrashlytics {
           nativeSymbolUploadEnabled true
