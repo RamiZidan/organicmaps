@@ -2,11 +2,14 @@ package app.organicmaps.search;
 
 import static org.junit.Assert.assertEquals;
 
+import android.app.Application;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, application = Application.class)
 public class PhotonSearchClientTest
 {
   @Test
