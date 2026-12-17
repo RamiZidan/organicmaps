@@ -3,8 +3,8 @@ package app.organicmaps.search;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.net.Uri;
-import android.webkit.WebResourceRequest;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -20,7 +20,8 @@ final class GooglePlacesSearchView extends WebView
     void onSearchError();
   }
 
-  @NonNull private final Listener mListener;
+  @NonNull
+  private final Listener mListener;
   private boolean mReady;
   private boolean mDisposed;
   private String mPendingQuery = "";
@@ -53,26 +54,28 @@ final class GooglePlacesSearchView extends WebView
     // HTTPS base URL gives the JavaScript loader a secure origin and Referer.
     // The Demo Key must be configured for this referrer in Google's console.
     String html = "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>"
-        + "<style>body{margin:0;font:16px sans-serif}#status{padding:16px}</style>"
-        + "<div id='status'>Loading Google Places…</div>"
-        + "<gmp-place-search selectable><gmp-place-all-content></gmp-place-all-content>"
-        + "<gmp-place-text-search-request></gmp-place-text-search-request></gmp-place-search>"
-        + "<script>let request,revision=0,submittedQuery=''; function setQuery(q){"
-        + "const current=++revision;submittedQuery='';if(!request)return;request.textQuery=null;"
-        + "setTimeout(()=>{if(current!==revision)return;if(q){submittedQuery=q;request.textQuery=q}},0)}"
-        + "function showError(){const status=document.getElementById('status');status.hidden=false;status.textContent='Google search unavailable';OrganicMapsBridge.onError()}"
-        + "window.gm_authFailure=showError;"
-        + "async function initPlaces(){try{await google.maps.importLibrary('places');"
-        + "request=document.querySelector('gmp-place-text-search-request');"
-        + "const list=document.querySelector('gmp-place-search');"
-        + "list.addEventListener('gmp-load',()=>{document.getElementById('status').hidden=true});"
-        + "list.addEventListener('gmp-error',showError);"
-        + "list.addEventListener('gmp-select',e=>{const p=e.place;if(p&&p.location&&submittedQuery)"
-        + "OrganicMapsBridge.onSelected(p.location.lat(),p.location.lng(),submittedQuery)});"
-        + "OrganicMapsBridge.onReady()"
-        + "}catch(e){showError()}}"
-        + "</script><script async src='https://maps.googleapis.com/maps/api/js?key="
-        + Uri.encode(demoKey) + "&v=weekly&loading=async&callback=initPlaces' onerror='showError()'></script>";
+                + "<style>body{margin:0;font:16px sans-serif}#status{padding:16px}</style>"
+                + "<div id='status'>Loading Google Places…</div>"
+                + "<gmp-place-search selectable><gmp-place-all-content></gmp-place-all-content>"
+                + "<gmp-place-text-search-request></gmp-place-text-search-request></gmp-place-search>"
+                + "<script>let request,revision=0,submittedQuery=''; function setQuery(q){"
+                + "const current=++revision;submittedQuery='';if(!request)return;request.textQuery=null;"
+                + "setTimeout(()=>{if(current!==revision)return;if(q){submittedQuery=q;request.textQuery=q}},0)}"
+                + "function showError(){const "
+                + "status=document.getElementById('status');status.hidden=false;status.textContent='Google search "
+                + "unavailable';OrganicMapsBridge.onError()}"
+                + "window.gm_authFailure=showError;"
+                + "async function initPlaces(){try{await google.maps.importLibrary('places');"
+                + "request=document.querySelector('gmp-place-text-search-request');"
+                + "const list=document.querySelector('gmp-place-search');"
+                + "list.addEventListener('gmp-load',()=>{document.getElementById('status').hidden=true});"
+                + "list.addEventListener('gmp-error',showError);"
+                + "list.addEventListener('gmp-select',e=>{const p=e.place;if(p&&p.location&&submittedQuery)"
+                + "OrganicMapsBridge.onSelected(p.location.lat(),p.location.lng(),submittedQuery)});"
+                + "OrganicMapsBridge.onReady()"
+                + "}catch(e){showError()}}"
+                + "</script><script async src='https://maps.googleapis.com/maps/api/js?key=" + Uri.encode(demoKey)
+                + "&v=weekly&loading=async&callback=initPlaces' onerror='showError()'></script>";
     loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "UTF-8", null);
   }
 

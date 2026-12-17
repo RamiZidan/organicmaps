@@ -23,7 +23,6 @@ import app.organicmaps.downloader.OnmapDownloader;
 import app.organicmaps.editor.LanguagesFragment;
 import app.organicmaps.editor.ProfileActivity;
 import app.organicmaps.help.HelpActivity;
-import app.organicmaps.search.GoogleMapsDemoKey;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.Router;
 import app.organicmaps.sdk.downloader.MapManager;
@@ -39,6 +38,8 @@ import app.organicmaps.sdk.util.NetworkPolicy;
 import app.organicmaps.sdk.util.PowerManagment;
 import app.organicmaps.sdk.util.SharedPropertiesUtils;
 import app.organicmaps.sdk.util.log.LogsManager;
+import app.organicmaps.search.GoogleMapsDemoKey;
+import app.organicmaps.search.SearchProviderSettings;
 import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.Utils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -81,19 +82,80 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
     initScreenSleepEnabledPrefsCallbacks();
     initShowOnLockScreenPrefsCallbacks();
     initNightNavigationPrefsCallbacks();
-    initGoogleDemoKeyPrefs();
+    initSearchProviderPrefs();
   }
 
-  private void initGoogleDemoKeyPrefs()
+  private void initSearchProviderPrefs()
   {
     if (getArguments() != null && getArguments().containsKey(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT))
       return;
-    if (findPreference(GoogleMapsDemoKey.PREF_KEY) != null)
+    if (findPreference(SearchProviderSettings.PREF_PROVIDER) != null)
       return;
 
     final PreferenceCategory category = new PreferenceCategory(requireContext());
-    category.setTitle(R.string.google_demo_key_category);
+    category.setTitle(R.string.search_provider_category);
     getPreferenceScreen().addPreference(category);
+
+    final ListPreference providerPref = new ListPreference(requireContext());
+    providerPref.setKey(SearchProviderSettings.PREF_PROVIDER);
+    providerPref.setPersistent(false);
+    providerPref.setTitle(R.string.search_provider_title);
+    providerPref.setEntries(new CharSequence[] {getString(R.string.search_provider_offline),
+                                                getString(R.string.search_provider_photon),
+                                                getString(R.string.search_provider_google)});
+    providerPref.setEntryValues(new CharSequence[] {SearchProviderSettings.OFFLINE, SearchProviderSettings.PHOTON,
+                                                    SearchProviderSettings.GOOGLE});
+    providerPref.setValue(SearchProviderSettings.getSelected(requireContext()));
+    providerPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+    category.addPreference(providerPref);
+
+    final Preference photonPref = new Preference(requireContext());
+    photonPref.setKey(SearchProviderSettings.PREF_PHOTON_URL);
+    photonPref.setPersistent(false);
+    photonPref.setTitle(R.string.photon_server_title);
+    photonPref.setSummary(SearchProviderSettings.getPhotonUrl(requireContext()).isEmpty()
+                              ? getString(R.string.photon_server_missing)
+                              : SearchProviderSettings.getPhotonUrl(requireContext()));
+    photonPref.setOnPreferenceClickListener(preference -> {
+      final EditText input = new EditText(requireContext());
+      input.setSingleLine(true);
+      input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+      input.setHint(R.string.photon_server_hint);
+      input.setText(SearchProviderSettings.getPhotonUrl(requireContext()));
+      input.selectAll();
+      final LinearLayout container = new LinearLayout(requireContext());
+      final int padding = (int) (24 * getResources().getDisplayMetrics().density);
+      container.setPadding(padding, 0, padding, 0);
+      container.addView(input);
+      new MaterialAlertDialogBuilder(requireContext())
+          .setTitle(R.string.photon_server_title)
+          .setMessage(R.string.photon_server_explanation)
+          .setView(container)
+          .setPositiveButton(
+              R.string.save,
+              (dialog, which) -> {
+                final String url = input.getText().toString().trim();
+                final Uri uri = Uri.parse(url);
+                if (!url.isEmpty() && (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null))
+                {
+                  android.widget.Toast
+                      .makeText(requireContext(), R.string.photon_server_invalid, android.widget.Toast.LENGTH_LONG)
+                      .show();
+                  return;
+                }
+                SearchProviderSettings.setPhotonUrl(requireContext(), url);
+                photonPref.setSummary(url.isEmpty() ? getString(R.string.photon_server_missing) : url);
+              })
+          .setNeutralButton(R.string.google_demo_key_remove,
+                            (dialog, which) -> {
+                              SearchProviderSettings.setPhotonUrl(requireContext(), "");
+                              photonPref.setSummary(R.string.photon_server_missing);
+                            })
+          .setNegativeButton(R.string.cancel, null)
+          .show();
+      return true;
+    });
+    category.addPreference(photonPref);
 
     final Preference keyPref = new Preference(requireContext());
     keyPref.setKey(GoogleMapsDemoKey.PREF_KEY);
@@ -115,14 +177,16 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
           .setTitle(R.string.google_demo_key_title)
           .setMessage(R.string.google_demo_key_explanation)
           .setView(container)
-          .setPositiveButton(R.string.save, (dialog, which) -> {
-            GoogleMapsDemoKey.set(requireContext(), input.getText().toString());
-            updateGoogleDemoKeySummary(keyPref);
-          })
-          .setNeutralButton(R.string.google_demo_key_remove, (dialog, which) -> {
-            GoogleMapsDemoKey.set(requireContext(), "");
-            updateGoogleDemoKeySummary(keyPref);
-          })
+          .setPositiveButton(R.string.save,
+                             (dialog, which) -> {
+                               GoogleMapsDemoKey.set(requireContext(), input.getText().toString());
+                               updateGoogleDemoKeySummary(keyPref);
+                             })
+          .setNeutralButton(R.string.google_demo_key_remove,
+                            (dialog, which) -> {
+                              GoogleMapsDemoKey.set(requireContext(), "");
+                              updateGoogleDemoKeySummary(keyPref);
+                            })
           .setNegativeButton(R.string.cancel, null)
           .show();
       return true;
@@ -136,12 +200,26 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
       return true;
     });
     category.addPreference(getKeyPref);
+
+    providerPref.setOnPreferenceChangeListener((preference, value) -> {
+      final String selected = value.toString();
+      SearchProviderSettings.setSelected(requireContext(), selected);
+      providerPref.setValue(selected);
+      photonPref.setVisible(SearchProviderSettings.PHOTON.equals(selected));
+      keyPref.setVisible(SearchProviderSettings.GOOGLE.equals(selected));
+      getKeyPref.setVisible(SearchProviderSettings.GOOGLE.equals(selected));
+      return false;
+    });
+    final String selected = SearchProviderSettings.getSelected(requireContext());
+    photonPref.setVisible(SearchProviderSettings.PHOTON.equals(selected));
+    keyPref.setVisible(SearchProviderSettings.GOOGLE.equals(selected));
+    getKeyPref.setVisible(SearchProviderSettings.GOOGLE.equals(selected));
   }
 
   private void updateGoogleDemoKeySummary(@NonNull Preference preference)
   {
     preference.setSummary(GoogleMapsDemoKey.get(requireContext()).isEmpty() ? R.string.google_demo_key_missing
-                                                                     : R.string.google_demo_key_saved);
+                                                                            : R.string.google_demo_key_saved);
   }
 
   private void updateVoiceInstructionsPrefsSummary()
