@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="search_provider_google">Google search · tap for offline search</string>
-    <string name="search_provider_offline">Offline search · tap for Google search</string>
+    <string name="search_provider_category">Search</string>
+    <string name="search_provider_title">Search provider</string>
+    <string name="search_provider_google">Google Places</string>
+    <string name="search_provider_photon">Photon (self-hosted)</string>
+    <string name="search_provider_offline">Organic Maps offline</string>
+    <string name="photon_server_title">Photon server URL</string>
+    <string name="photon_server_hint">https://your-photon-server</string>
+    <string name="photon_server_explanation">Enter the HTTPS address of your Photon server. Search uses offline results until a server URL is saved.</string>
+    <string name="photon_server_missing">No server saved; offline search is used</string>
+    <string name="photon_server_invalid">Enter a valid HTTPS server URL</string>
+    <string name="google_maps_link_unavailable">Could not get a location from this Google Maps link</string>
+    <string name="google_maps_link_invalid">Clipboard does not contain a Google Maps link</string>
+    <string name="google_maps_link_clipboard_empty">Clipboard is empty</string>
+    <string name="google_maps_link_paste">Paste Google Maps link</string>
     <string name="google_demo_key_category">Google place search (personal prototype)</string>
     <string name="google_demo_key_title">Maps Demo Key</string>
     <string name="google_demo_key_hint">Paste your Demo Key</string>
